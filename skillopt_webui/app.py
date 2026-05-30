@@ -61,7 +61,7 @@ class TrainingManager:
     def start(self, config_path: str, overrides: dict) -> str:
         with self._lock:
             if self.running:
-                return "⚠️ Training already running. Stop it first."
+                return " Training already running. Stop it first."
 
         cmd = [
             sys.executable, "scripts/train.py",
@@ -111,7 +111,7 @@ class TrainingManager:
                 start_new_session=True,  # create process group for clean kill
             )
         except Exception as e:
-            return f"❌ Failed to start training: {e}"
+            return f" Failed to start training: {e}"
 
         with self._lock:
             self.process = proc
@@ -126,7 +126,7 @@ class TrainingManager:
         thread = threading.Thread(target=self._read_output, daemon=True)
         thread.start()
 
-        return "✅ Training started!"
+        return " Training started!"
 
     def _read_output(self):
         for line in self.process.stdout:
@@ -143,23 +143,23 @@ class TrainingManager:
     def _parse_stage(self, line: str):
         line_lower = line.lower()
         if "1/6 rollout" in line_lower or ("rollout" in line_lower and "worker" in line_lower):
-            self.stage = "🎯 Rollout"
+            self.stage = " Rollout"
         elif "2/6 reflect" in line_lower or ("reflect" in line_lower and "patch" in line_lower):
-            self.stage = "🔍 Reflect"
+            self.stage = " Reflect"
         elif "3/6 aggregate" in line_lower or "merge" in line_lower:
-            self.stage = "🔗 Aggregate"
+            self.stage = " Aggregate"
         elif "4/6 select" in line_lower:
-            self.stage = "✂️ Select"
+            self.stage = " Select"
         elif "5/6 update" in line_lower:
-            self.stage = "📝 Update"
+            self.stage = " Update"
         elif "6/6" in line_lower or ("gate" in line_lower and "score" in line_lower):
-            self.stage = "🚦 Gate"
+            self.stage = " Gate"
         elif "slow update" in line_lower:
-            self.stage = "🔄 Slow Update"
+            self.stage = " Slow Update"
         elif "meta skill" in line_lower:
-            self.stage = "🧠 Meta Skill"
+            self.stage = " Meta Skill"
         elif "baseline" in line_lower and "evaluate" in line_lower:
-            self.stage = "📊 Baseline"
+            self.stage = " Baseline"
         if "[step" in line_lower:
             try:
                 parts = line.split("[STEP")[1].split("]")[0].split("/")
@@ -186,7 +186,7 @@ class TrainingManager:
                 self.process.wait(timeout=5)
                 self.running = False
                 self.stage = "Stopped"
-                return "🛑 Training stopped."
+                return " Training stopped."
             return "No training running."
 
     def get_logs(self) -> str:
